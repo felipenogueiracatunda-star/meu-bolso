@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Meu Bolso</title>
+  <meta name="theme-color" content="#0b5d4b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meu Bolso">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Meu Bolso</h1>
+  <p id="rede" role="status"></p>
+</header>
+<main>
+  <p class="aviso">🔒 Seus dados ficam <strong>somente neste aparelho</strong>. Eles podem ser perdidos se os dados do navegador forem apagados. <a href="#backup">Faça backups</a>.</p>
+
+  <section aria-labelledby="t-planilha">
+    <h2 id="t-planilha">Importar minha planilha Excel</h2>
+    <p>Escolha a sua planilha de contas (.xlsx, uma aba por mês). Ela é lida <strong>somente neste aparelho</strong>; nada é enviado.</p>
+    <label class="caixa"><input type="checkbox" id="op-pagas" checked> Marcar janeiro a outubro como pagos</label>
+    <label class="caixa"><input type="checkbox" id="op-dez" checked> Criar dezembro com as despesas de novembro, como pendentes</label>
+    <label class="botao primario">Escolher planilha <input type="file" id="planilha" accept=".xlsx" class="oculto"></label>
+    <p id="msg-planilha" class="msg" role="status"></p>
+  </section>
+
+  <section id="alertas" aria-labelledby="t-alertas" hidden>
+    <h2 id="t-alertas">⏰ Contas vencidas ou a vencer</h2>
+    <ul id="lista-alertas"></ul>
+  </section>
+
+  <section aria-labelledby="t-painel">
+    <h2 id="t-painel">Painel financeiro</h2>
+    <div class="linha">
+      <label>Ano <select id="f-ano"></select></label>
+      <label>Período <select id="f-mes"></select></label>
+    </div>
+    <dl class="cartoes" aria-live="polite">
+      <div><dt>Entradas</dt><dd id="s-entradas" class="pos"></dd></div>
+      <div><dt>Despesas</dt><dd id="s-despesas" class="neg"></dd></div>
+      <div class="largo"><dt>Saldo do período</dt><dd id="s-saldo"></dd><dd class="nota">Só o já pago e recebido: <span id="s-realizado"></span></dd></div>
+      <div><dt>A pagar (pendente)</dt><dd id="s-apagar"></dd></div>
+      <div><dt>A receber (pendente)</dt><dd id="s-areceber"></dd></div>
+    </dl>
+    <button type="button" id="novo" class="primario">+ Novo lançamento</button>
+  </section>
+
+  <section aria-labelledby="t-venc">
+    <h2 id="t-venc">Quadro de vencimentos</h2>
+    <p class="nota">Despesas do período escolhido no painel, do primeiro ao último dia.</p>
+    <p id="resumo-venc" class="resumo" role="status"></p>
+    <p id="vazio-venc" class="nota">Nenhuma despesa neste período.</p>
+    <div id="quadro"></div>
+    <button type="button" id="copiar" hidden></button>
+  </section>
+
+  <section aria-labelledby="t-mensal">
+    <h2 id="t-mensal">Receita e despesa mês a mês</h2>
+    <p class="nota">Valores em reais. Toque no mês para abrir os detalhes.</p>
+    <div class="rolagem"><table>
+      <thead><tr><th scope="col">Mês</th><th scope="col">Receita</th><th scope="col">Despesa</th><th scope="col">Saldo</th></tr></thead>
+      <tbody id="mensal"></tbody>
+      <tfoot id="mensal-total"></tfoot>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="t-comando">
+    <h2 id="t-comando">Registro por comando</h2>
+    <form id="form-comando">
+      <label for="comando">Escreva ou dite o comando</label>
+      <input id="comando" autocomplete="off" autocapitalize="off" placeholder="despesa 2027-01 mercado 825,90 pago" aria-describedby="ajuda-comando">
+      <p id="ajuda-comando" class="nota">Ordem: tipo, ano-mês, descrição, valor, status (pendente, pago ou recebido). No iPhone, toque no campo e use o 🎤 do teclado para ditar. Nada é salvo sem a sua confirmação.</p>
+      <div class="linha">
+        <button type="submit" class="primario">Revisar lançamento</button>
+        <button type="button" id="mic" hidden>🎤 Falar</button>
+      </div>
+      <p id="msg-comando" class="msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="t-hist">
+    <h2 id="t-hist">Histórico</h2>
+    <div class="linha">
+      <label>Mostrar <select id="f-filtro">
+        <option value="todos">Tudo</option><option value="entrada">Entradas</option>
+        <option value="despesa">Despesas</option><option value="pendente">Pendências</option>
+      </select></label>
+      <label>Ordem <select id="f-ordem"><option value="desc">Data: mais recente</option><option value="asc">Data: mais antiga</option></select></label>
+    </div>
+    <p id="vazio" class="nota">Nenhum lançamento neste período.</p>
+    <ul id="lista"></ul>
+  </section>
+
+  <section aria-labelledby="t-lembretes">
+    <h2 id="t-lembretes">Lembretes</h2>
+    <p>Informe a data de vencimento em uma despesa pendente. O app mostra o alerta no topo quando você o abre.</p>
+    <p><strong>Para ser avisado com o app fechado, adicione o vencimento ao Calendário</strong> (botão “Calendário” em cada conta, ou o botão abaixo). Se pagar, mudar ou excluir a conta, ajuste também o evento no Calendário.</p>
+    <div class="linha">
+      <button type="button" id="ics-todos">Levar todas as pendências ao Calendário</button>
+      <p class="nota">No Google Agenda, use o botão “Google” no Quadro de vencimentos (uma conta por vez).</p>
+      <button type="button" id="permitir-notif">Ativar notificações do app</button>
+    </div>
+    <p id="status-notif" class="nota" role="status"></p>
+  </section>
+
+  <section aria-labelledby="t-excel">
+    <h2 id="t-excel">Planilha Excel</h2>
+    <p>Gera um arquivo <strong>.xlsx</strong> do ano escolhido no painel, com o resumo mensal e todos os lançamentos. No compartilhamento do iPhone, escolha <strong>Drive</strong> ou <strong>Salvar em Arquivos</strong>.</p>
+    <p class="nota">É uma cópia: alterações feitas na planilha não voltam para o app. Para restaurar o app, use o backup JSON.</p>
+    <button type="button" id="excel" class="primario">Gerar planilha Excel</button>
+    <p id="msg-excel" class="msg ok" role="status"></p>
+  </section>
+
+  <section id="backup" aria-labelledby="t-backup">
+    <h2 id="t-backup">Backup e restauração</h2>
+    <p>Exporte uma cópia <strong>pelo menos uma vez por mês</strong> e guarde em local seguro. O arquivo não é protegido por senha.</p>
+    <p class="nota">O backup é um arquivo <strong>JSON</strong>, feito para o Meu Bolso ler de volta. <strong>Não é uma planilha Excel.</strong></p>
+    <div class="linha">
+      <button type="button" id="exportar" class="primario">Exportar backup (JSON)</button>
+      <label class="botao">Importar backup <input type="file" id="importar" accept=".json,application/json" class="oculto"></label>
+    </div>
+    <p class="nota">Importar não apaga nada: registros que já existem (mesmo identificador) são mantidos como estão.</p>
+    <p id="msg-backup" class="msg" role="status"></p>
+    <p id="status-persist" class="nota"></p>
+  </section>
+
+  <details>
+    <summary>Como instalar no iPhone e usar offline</summary>
+    <ol>
+      <li>Com internet, abra o endereço do app no <strong>Safari</strong>.</li>
+      <li>Toque em <strong>Compartilhar</strong> (quadrado com seta) e em <strong>Adicionar à Tela de Início</strong>. Depois toque em <strong>Adicionar</strong>.</li>
+      <li>Abra o Meu Bolso <strong>pelo ícone novo</strong>, ainda com internet, e espere aparecer “Pronto para usar offline”.</li>
+      <li>Pronto: o app abre sem internet.</li>
+    </ol>
+    <p><strong>Importante:</strong> no iPhone, o app da Tela de Início e a aba do Safari podem guardar dados separados. Instale primeiro e registre tudo pelo ícone.</p>
+    <p>Cada aparelho tem os seus próprios dados. <strong>Não há sincronização.</strong> Para levar os dados a outro aparelho, exporte o backup e importe lá.</p>
+  </details>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-titulo">
+  <form id="form" novalidate>
+    <h2 id="dlg-titulo">Novo lançamento</h2>
+    <p id="dlg-aviso" class="nota"></p>
+    <label>Tipo <select name="tipo"><option value="despesa">Despesa</option><option value="entrada">Entrada</option></select></label>
+    <label>Data <input type="date" name="data" required></label>
+    <label>Descrição <input name="descricao" maxlength="120" required autocomplete="off"></label>
+    <label>Categoria <select name="categoria"></select></label>
+    <label>Valor (R$) <input name="valor" inputmode="decimal" placeholder="0,00" required autocomplete="off"></label>
+    <label>Status <select name="status"></select></label>
+    <div id="campos-venc">
+      <label>Vencimento <input type="date" name="vencimento"></label>
+      <label>Avisar <select name="avisarDias"><option value="0">no dia</option><option value="1" selected>1 dia antes</option><option value="3">3 dias antes</option><option value="7">7 dias antes</option></select></label>
+    </div>
+    <label>Observação (opcional) <textarea name="observacao" maxlength="500" rows="2"></textarea></label>
+    <p id="msg-form" class="msg" role="alert"></p>
+    <div class="linha">
+      <button type="submit" class="primario">Confirmar e salvar</button>
+      <button type="button" id="cancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-conf" aria-labelledby="conf-texto">
+  <form method="dialog">
+    <p id="conf-texto"></p>
+    <div class="linha">
+      <button value="nao" autofocus>Cancelar</button>
+      <button value="sim" id="conf-sim" class="perigo">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<p id="toast" role="status" aria-live="polite"></p>
+<noscript><p>Ative o JavaScript para usar o Meu Bolso.</p></noscript>
+<script src="logic.js"></script>
+<script src="importar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
