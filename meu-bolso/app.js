@@ -84,7 +84,7 @@
       .sort((a, b) => sinal * a.data.localeCompare(b.data) || a.descricao.localeCompare(b.descricao, 'pt-BR'));
     $('#vazio').hidden = itens.length > 0;
     $('#lista').replaceChildren(...itens.map(item));
-    desenharQuadro(); desenharMensal(); desenharAlertas();
+    desenharQuadro(); desenharMensal(); desenharVisao();
   }
 
   async function marcarPaga(r) {
@@ -176,18 +176,8 @@
 
   const prazo = d => d < 0 ? `venceu há ${-d} dia${d < -1 ? 's' : ''}` : d === 0 ? 'vence hoje' : `vence em ${d} dia${d > 1 ? 's' : ''}`;
 
-  function desenharAlertas() { // considera todos os períodos, não só o filtrado
-    const av = M.lembretes(registros, M.hojeISO());
-    $('#alertas').hidden = !av.length;
-    $('#lista-alertas').replaceChildren(...av.slice(0, 3).map(({ r, dias }) => {
-      const li = el('li', undefined, 'item');
-      li.append(el('p', `${r.descricao}: ${M.reais(r.centavos)}, ${prazo(dias)} (${M.dataBR(r.vencimento)})`));
-      const acoes = el('div', undefined, 'linha');
-      acoes.append(botao('Marcar como paga', () => marcarPaga(r), '', `Marcar ${r.descricao} como paga`), botao('Editar', () => abrirForm(r), '', `Editar ${r.descricao}`));
-      li.append(acoes);
-      return li;
-    }));
-    if (av.length > 3) $('#lista-alertas').append(el('li', `E mais ${av.length - 3}. Veja todas no Quadro de vencimentos.`, 'item'));
+  function desenharVisao() {
+    window.MBResumo.desenhar({ registros, ano: +$('#f-ano').value, periodo: $('#f-mes').value, hoje: M.hojeISO(), pagar: marcarPaga, editar: abrirForm });
   }
 
   /* ---------- formulário ---------- */

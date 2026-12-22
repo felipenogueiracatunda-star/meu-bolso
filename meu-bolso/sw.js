@@ -1,6 +1,6 @@
 /* Guarda os arquivos do app para abrir sem internet. Ao publicar mudanças, aumente a versão. */
-const CACHE = 'meu-bolso-v4';
-const ARQUIVOS = ['./', 'index.html', 'styles.css', 'logic.js', 'app.js', 'manifest.webmanifest', 'importar.js',
+const CACHE = 'meu-bolso-v5';
+const ARQUIVOS = ['./', 'index.html', 'styles.css', 'logic.js', 'app.js', 'manifest.webmanifest', 'importar.js', 'resumo.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => e.waitUntil(

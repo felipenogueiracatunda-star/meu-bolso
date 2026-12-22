@@ -24,20 +24,6 @@
 <main>
   <p class="aviso">🔒 Seus dados ficam <strong>somente neste aparelho</strong>. Eles podem ser perdidos se os dados do navegador forem apagados. <a href="#backup">Faça backups</a>.</p>
 
-  <section aria-labelledby="t-planilha">
-    <h2 id="t-planilha">Importar minha planilha Excel</h2>
-    <p>Escolha a sua planilha de contas (.xlsx, uma aba por mês). Ela é lida <strong>somente neste aparelho</strong>; nada é enviado.</p>
-    <label class="caixa"><input type="checkbox" id="op-pagas" checked> Marcar janeiro a outubro como pagos</label>
-    <label class="caixa"><input type="checkbox" id="op-dez" checked> Criar dezembro com as despesas de novembro, como pendentes</label>
-    <label class="botao primario">Escolher planilha <input type="file" id="planilha" accept=".xlsx" class="oculto"></label>
-    <p id="msg-planilha" class="msg" role="status"></p>
-  </section>
-
-  <section id="alertas" aria-labelledby="t-alertas" hidden>
-    <h2 id="t-alertas">⏰ Contas vencidas ou a vencer</h2>
-    <ul id="lista-alertas"></ul>
-  </section>
-
   <section aria-labelledby="t-painel">
     <h2 id="t-painel">Painel financeiro</h2>
     <div class="linha">
@@ -52,6 +38,27 @@
       <div><dt>A receber (pendente)</dt><dd id="s-areceber"></dd></div>
     </dl>
     <button type="button" id="novo" class="primario">+ Novo lançamento</button>
+  </section>
+
+  <section aria-labelledby="t-geral">
+    <h2 id="t-geral">Situação: <span id="geral-periodo"></span></h2>
+    <div id="semaforo" role="status"></div>
+    <div id="geral-atrasos"></div>
+    <button type="button" id="apresentar" class="primario largo-total">▶ Modo apresentação</button>
+  </section>
+
+  <section aria-labelledby="t-graficos">
+    <h2 id="t-graficos">Gráficos</h2>
+    <h3>Receita x despesa por mês</h3>
+    <div id="g-meses"></div>
+    <p class="nota">Os valores exatos estão na tabela “Receita e despesa mês a mês”.</p>
+    <h3>Despesas por categoria</h3>
+    <div id="g-categorias"></div>
+  </section>
+
+  <section aria-labelledby="t-destaques">
+    <h2 id="t-destaques">Maiores e menores contas</h2>
+    <div id="destaques"></div>
   </section>
 
   <section aria-labelledby="t-venc">
@@ -111,6 +118,16 @@
     </div>
     <p id="status-notif" class="nota" role="status"></p>
   </section>
+
+  <section aria-labelledby="t-planilha">
+    <h2 id="t-planilha">Importar minha planilha Excel</h2>
+    <p>Escolha a sua planilha de contas (.xlsx, uma aba por mês). Ela é lida <strong>somente neste aparelho</strong>; nada é enviado.</p>
+    <label class="caixa"><input type="checkbox" id="op-pagas" checked> Marcar janeiro a outubro como pagos</label>
+    <label class="caixa"><input type="checkbox" id="op-dez" checked> Criar dezembro com as despesas de novembro, como pendentes</label>
+    <label class="botao primario">Escolher planilha <input type="file" id="planilha" accept=".xlsx" class="oculto"></label>
+    <p id="msg-planilha" class="msg" role="status"></p>
+  </section>
+
 
   <section aria-labelledby="t-excel">
     <h2 id="t-excel">Planilha Excel</h2>
@@ -178,10 +195,16 @@
     </div>
   </form>
 </dialog>
+<dialog id="apres" aria-label="Modo apresentação">
+  <div class="apres-topo"><span id="apres-pos" role="status"></span><button type="button" id="apres-fechar">Fechar</button></div>
+  <div id="slides"></div>
+  <div class="apres-base"><button type="button" id="apres-ant">‹ Anterior</button><button type="button" id="apres-prox" class="primario">Próximo ›</button></div>
+</dialog>
 <p id="toast" role="status" aria-live="polite"></p>
 <noscript><p>Ative o JavaScript para usar o Meu Bolso.</p></noscript>
 <script src="logic.js"></script>
 <script src="importar.js"></script>
+<script src="resumo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

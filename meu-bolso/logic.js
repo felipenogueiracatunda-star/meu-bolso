@@ -232,6 +232,37 @@
     return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `Pagar: ${r.descricao} (${reais(r.centavos)})`, dates: `${d}T090000/${d}T093000`, ctz: 'America/Fortaleza' });
   }
 
-  const api = { gerarXLSX, linkGoogleAgenda, mesesDe, vencimentoDe, situacao, quadroVencimentos, copiarMesAnterior, CATEGORIAS, pad, dataValida, hojeISO, dataBR, paraCentavos, reais, sugerirCategoria, interpretarComando, limparRegistro, noPeriodo, totais, diasEntre, lembretes, gerarICS };
+  /* ---------- análise para a visão geral e a apresentação ---------- */
+  const somar = l => l.reduce((s, r) => s + r.centavos, 0);
+  function porChave(lista, chave) {
+    const m = new Map();
+    for (const r of lista) { const k = chave(r); const x = m.get(k) || { nome: k, centavos: 0 }; x.centavos += r.centavos; m.set(k, x); }
+    return [...m.values()].sort((a, b) => b.centavos - a.centavos || a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+  const nomeConta = r => r.descricao.replace(/\s+/g, ' ').trim().toUpperCase();
+  function analise(lista, ano, periodo, hoje) {
+    const doPeriodo = noPeriodo(lista, ano, periodo), t = totais(doPeriodo);
+    const abertas = lista.filter(r => r.tipo === 'despesa' && r.status === 'pendente')
+      .map(r => ({ r, dias: diasEntre(hoje, vencimentoDe(r)) })).sort((a, b) => a.dias - b.dias);
+    const atrasadas = abertas.filter(x => x.dias < 0), proximas = abertas.filter(x => x.dias >= 0 && x.dias <= 7);
+    const despesas = doPeriodo.filter(r => r.tipo === 'despesa');
+    const contas = porChave(despesas, nomeConta);
+    const mes = +periodo || 0;
+    let anterior = null;
+    if (mes) {
+      const ant = noPeriodo(lista, mes === 1 ? ano - 1 : ano, mes === 1 ? 12 : mes - 1).filter(r => r.tipo === 'despesa');
+      if (ant.length) anterior = new Map(porChave(ant, nomeConta).map(x => [x.nome, x.centavos]));
+    }
+    const comparar = x => ({ ...x, mudanca: anterior ? (anterior.has(x.nome) ? x.centavos - anterior.get(x.nome) : 'nova') : null });
+    const sinal = !doPeriodo.length ? 'vazio' : t.saldo < 0 ? 'vermelho' : atrasadas.length ? 'amarelo' : 'verde';
+    return {
+      totais: t, sinal, atrasadas, proximas, totalAtrasado: somar(atrasadas.map(x => x.r)), totalProximas: somar(proximas.map(x => x.r)),
+      maiores: contas.slice(0, 3).map(comparar), menores: contas.slice(3).slice(-3).reverse().map(comparar),
+      categorias: porChave(despesas, r => r.categoria),
+      meses: mesesDe(mes ? 0 : periodo).map(m => ({ mes: m, ...totais(noPeriodo(lista, ano, m)) })),
+    };
+  }
+
+  const api = { analise, gerarXLSX, linkGoogleAgenda, mesesDe, vencimentoDe, situacao, quadroVencimentos, copiarMesAnterior, CATEGORIAS, pad, dataValida, hojeISO, dataBR, paraCentavos, reais, sugerirCategoria, interpretarComando, limparRegistro, noPeriodo, totais, diasEntre, lembretes, gerarICS };
   if (typeof module !== 'undefined') module.exports = api; else root.MB = api;
 })(this);
